@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio EDUCIT</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        .container { text-align: center; max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .user-card { border-bottom: 1px solid #ddd; padding: 10px 0; }
+        .user-card:last-child { border-bottom: none; }
+
+        /* En la TAREA 1, el bug consiste en un error en la tipografía del botón "primary", decía "primery", además centré todo para que se viera mejor */
+        .btn-primary {
+            background-color: #0056b3; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Directorio de Estudiantes EDUCIT</h2>
+
+    <input type="text" id="name" placeholder="Nombre">
+    <br><br>
+
+    <input type="email" id="email" placeholder="Correo">
+    <br><br>
+
+    <button class="btn-primary" onclick="loadUsers()">Cargar Usuarios</button>
+    <div id="userList">Los usuarios aparecerán aquí...</div>
+
+</div>
+
+<script>
+    // Tarea 3 (Lógica SQL): Corrige esta consulta para insertar un usuario.
+    // Consulta actual: INSERT INTO estudiantes (nombre, correo) VALUES (userName);
+    // Tu corrección:INSERT INTO estudiantes (nombre, correo) VALUES ("Ricardo Jaimes","svensson2714@gmail.com);
+
+    function loadUsers() {
+        const userList = document.getElementById('userList');
+        userList.innerHTML = 'Cargando...';
+
+        fetch('https://jsonplaceholder.typicode.com/users')
+            .then(response => response.json())
+            .then(users => {
+                userList.innerHTML = '';
+                users = filterUser(users);
+                users.forEach(user => {
+                    const div = document.createElement('div');
+                    div.className = 'user-card';
+
+                    div.innerHTML = `<strong>${user.name}</strong> - ${user.email}`;
+    // La Tarea 2 tenía un error a la hora de mostrar los datos, ya que llamaba a la propiedad "fullname" y "emailAdress" las cuales no existen en el JSON, por ende
+    // los objetos de la lista no lo reconocen y no los muestran.
+
+                    userList.appendChild(div);
+                });
+            })
+            .catch(error => {
+                userList.innerHTML = 'Error al cargar los usuarios.';
+                console.error(error);
+            });
+
+
+    }
+
+    function filterUser(users) {
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+
+        return users.filter(user => {
+            return user.name.includes(name)
+                && user.email.includes(email);
+        });
+
+    }
+</script>
+
+</body>
+</html>
